@@ -5,10 +5,6 @@ Docker image bundling two Illumina STR-calling tools with binaries directly on `
 - [ExpansionHunter v5.0.0](https://github.com/Illumina/ExpansionHunter/releases/tag/v5.0.0) — `ExpansionHunter`
 - [ExpansionHunterDenovo v0.9.0](https://github.com/Illumina/ExpansionHunterDenovo/releases/tag/v0.9.0) — `ExpansionHunterDenovo`
 
-Both are the official prebuilt `linux_x86_64` release binaries, sha256-pinned in the `Dockerfile`, stripped of debug symbols. Final image is `linux/amd64` only (the target is Google Batch VMs on the All of Us Verily Workbench) and lands at ~99MB.
-
-No custom `ENTRYPOINT`/`CMD` is set — Cromwell/Google Batch runs its own generated script inside the container, so the image just needs bash and both tools on `PATH`, which it has.
-
 ## Docker Hub
 
 Published by `.github/workflows/docker-publish.yml` on every push to `main` that touches the `Dockerfile`, or manually via `workflow_dispatch`:
@@ -24,18 +20,7 @@ runtime {
 }
 ```
 
-### One-time repo setup (do this yourself, not via chat)
-
-The workflow needs Docker Hub credentials as repo secrets. Run these directly in a terminal so the token never appears in any chat transcript:
-
-```sh
-gh secret set DOCKERHUB_USERNAME --body stuartlee
-gh secret set DOCKERHUB_TOKEN    # paste your Docker Hub access token when prompted
-```
-
 ## Local build/test (podman)
-
-This machine has podman, not Docker — the Dockerfile is plain multi-stage syntax with no Docker-only features, so podman builds it identically:
 
 ```sh
 podman build --platform linux/amd64 -t expansionhunter-tools:local .
